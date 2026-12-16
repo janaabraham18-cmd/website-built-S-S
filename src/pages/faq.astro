@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { hl } from '../utils/text';
+import FaqChat from '../components/FaqChat.astro';
 
 const bgPhoto = {
   url: 'https://images.unsplash.com/photo-1539527783216-403e0d1b6747?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=2200',
@@ -151,6 +152,7 @@ const faqSchema = {
           }
         </div>
         <p class="faq-more">Have a different question? <a href="/contact">Get in touch</a>.</p>
+        <FaqChat />
       </div>
     </section>
   </div>

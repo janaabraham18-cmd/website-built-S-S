@@ -1,0 +1,130 @@
+---
+// FAQ chat assistant. A real functional card (like the FAQ accordion
+// items), so the card styling here is allowed under CLAUDE.md's
+// "no heading in a card over a photo" rule. Replies come from
+// /api/chat (api/chat.js), which answers only from chatbot/knowledge.md.
+import { hl } from '../utils/text';
+---
+
+<section class="faq-chat" aria-labelledby="faq-chat-title">
+  <p class="faq-chat__eyebrow">Instant answers</p>
+  <h2 id="faq-chat-title" class="faq-chat__title" set:html={hl('Ask a quick question', 'question')} />
+  <p class="faq-chat__intro">
+    Our assistant answers from the details on this site. For prices and bookings it will point you to a free,
+    no-obligation request. Please don't share card or passport details here.
+  </p>
+
+  <div class="faq-chat__log" data-chat-log aria-live="polite">
+    <p class="faq-chat__msg faq-chat__msg--bot">Hi! Ask me about our tours, adventures, journeys, pick-ups or how booking works.</p>
+  </div>
+
+  <form class="faq-chat__form" data-chat-form>
+    <label class="visually-hidden" for="faq-chat-input">Your question</label>
+    <input
+      id="faq-chat-input"
+      name="q"
+      type="text"
+      maxlength="600"
+      autocomplete="off"
+      placeholder="e.g. Can I do Sandwich Harbour at sunset?"
+      required
+    />
+    <button class="btn btn-primary" type="submit">Ask</button>
+  </form>
+  <p class="faq-chat__note">AI answers can be wrong. For anything important, email <a href="mailto:bookings@saltandsuntours.com.na">bookings@saltandsuntours.com.na</a>.</p>
+</section>
+
+<script is:inline src="/faq-chat.js" defer></script>
+
+<style>
+  .faq-chat {
+    max-width: var(--content-width-narrow, 46rem);
+    margin: var(--space-2xl) auto 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: var(--space-lg);
+  }
+
+  .faq-chat__eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-2xs);
+  }
+
+  .faq-chat__title {
+    font-size: var(--fs-lg);
+    color: var(--color-text);
+    margin: 0 0 var(--space-xs);
+  }
+
+  .faq-chat__intro,
+  .faq-chat__note {
+    color: var(--color-text-muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .faq-chat__log {
+    margin: var(--space-md) 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-height: 22rem;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+
+  .faq-chat__msg {
+    margin: 0;
+    padding: 0.7rem 1rem;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    max-width: 85%;
+  }
+  .faq-chat__msg--bot {
+    align-self: flex-start;
+    background: var(--color-bg-alt);
+    color: var(--color-text);
+  }
+  .faq-chat__msg--user {
+    align-self: flex-end;
+    background: var(--color-accent-soft);
+    color: var(--color-text);
+  }
+  .faq-chat__msg--error {
+    align-self: flex-start;
+    color: var(--color-error);
+    border: 1px solid var(--color-border);
+  }
+
+  .faq-chat__form {
+    display: flex;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-xs);
+  }
+  .faq-chat__form input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font: inherit;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .faq-chat__note a { color: var(--color-accent-strong); }
+
+  @media (max-width: 640px) {
+    .faq-chat { padding: var(--space-md); }
+    .faq-chat__msg { max-width: 100%; }
+  }
+</style>
