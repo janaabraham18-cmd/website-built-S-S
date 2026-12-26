@@ -12,4 +12,12 @@ export default defineConfig({
       filter: (page) => !page.includes('/preview-'),
     }),
   ],
+  vite: {
+    build: {
+      // Astro inlines small scripts by default, and the site's
+      // Content-Security-Policy (vercel.json, script-src 'self') silently
+      // blocks inline scripts. Undefined keeps the default for the rest.
+      assetsInlineLimit: (file) => (/\.[mc]?[jt]s$/.test(file) ? false : undefined),
+    },
+  },
 });
