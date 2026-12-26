@@ -15,6 +15,15 @@
   // Email addresses, our phone numbers and this site's own pages.
   const LINKS = /([\w.+-]+@[\w-]+(?:\.[\w-]+)+)|(\+264[\d ]{8,13}\d)|(?<![\w/.])(\/(?:booking|contact|tours|adventures|journeys|gallery)\b)/g;
 
+  // Private counts for the owner, never shown on the site. Each one is a page
+  // view of a made-up path in Vercel Web Analytics, because custom events need
+  // a paid plan. Leave these paths out when totalling real page views. Only
+  // the fact that something happened is sent, never what the visitor wrote.
+  function count(what) {
+    const path = `/faq/felix-${what}`;
+    window.va?.('pageview', { route: path, path });
+  }
+
   // Builds text and link nodes, never innerHTML: replies can't inject markup.
   function fill(el, text) {
     let end = 0;
@@ -71,6 +80,7 @@
       typing.remove();
       if (r.ok && data.reply) {
         add('bot', data.reply);
+        count('answered');
         history.push({ role: 'assistant', text: data.reply });
       } else {
         add('error', data.error || 'Something went wrong. Please email bookings@saltandsuntours.com.na.');
@@ -93,6 +103,10 @@
     if (!text || button.disabled) return;
     input.value = '';
     send(text);
+  });
+
+  log.addEventListener('click', (e) => {
+    if (e.target.closest('a[href="/booking"]')) count('booking-click');
   });
 
   starters?.addEventListener('click', (e) => {
