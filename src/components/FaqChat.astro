@@ -1,0 +1,269 @@
+---
+// Felix, the AI chat assistant, laid out like a text-message window.
+// Replies come from /api/chat (api/chat.js), which answers only from
+// chatbot/knowledge.md.
+const starters = [
+  'Where do tours depart from?',
+  'Can I combine two tours in a day?',
+  'What should I bring?',
+  'How and when do I pay?',
+];
+---
+
+<section class="felix" aria-label="Chat with Felix, our AI assistant">
+  <div class="felix__bar">
+    <span class="felix__avatar" aria-hidden="true"><img src="/favicon.svg" alt="" width="44" height="44" /></span>
+    <div>
+      <p class="felix__name">Felix</p>
+      <p class="felix__status">AI assistant, Salt and Sun Tours</p>
+    </div>
+  </div>
+
+  <div class="felix__log" data-chat-log role="log" tabindex="0" aria-label="Messages">
+    <p class="felix__msg felix__msg--bot">Hi, I'm Felix, the Salt and Sun AI assistant. What would you like to know about your trip?</p>
+    <div class="felix__starters" data-chat-starters>
+      {starters.map((q) => <button type="button" class="felix__starter">{q}</button>)}
+    </div>
+  </div>
+
+  <form class="felix__form" data-chat-form>
+    <label class="visually-hidden" for="felix-input">Message Felix</label>
+    <input
+      id="felix-input"
+      name="q"
+      type="text"
+      maxlength="600"
+      autocomplete="off"
+      enterkeyhint="send"
+      placeholder="Message Felix"
+      required
+    />
+    <button class="felix__send" type="submit" aria-label="Send message">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+    </button>
+  </form>
+  <p class="felix__note">
+    Felix is an AI assistant and can get things wrong. Please don't send card or passport details. For anything important,
+    email{' '}<a href="mailto:bookings@saltandsuntours.com.na">bookings@saltandsuntours.com.na</a>.
+  </p>
+</section>
+
+<script is:inline src="/faq-chat.js" defer></script>
+
+<!-- Global on purpose: public/faq-chat.js adds the messages at runtime, and
+     Astro's scoped styles never match elements created in the browser. -->
+<style is:global>
+  .felix {
+    display: flex;
+    flex-direction: column;
+    height: clamp(30rem, calc(100svh - 11rem), 46rem);
+    background: var(--color-surface);
+    border-radius: 26px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  .felix__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 0.85rem 1.25rem;
+    background: var(--color-bg-alt);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .felix__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-surface);
+  }
+
+  .felix__name,
+  .felix__status {
+    margin: 0;
+    line-height: var(--lh-snug);
+  }
+  .felix__name {
+    font-weight: 700;
+    color: var(--color-text);
+  }
+  .felix__status {
+    font-size: var(--fs-xs);
+    color: var(--color-text-muted);
+  }
+
+  .felix__log {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .felix__log:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  .felix__msg {
+    margin: 0;
+    padding: 0.65rem 1rem;
+    border-radius: 20px;
+    font-size: 1rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: min(82%, 34rem);
+  }
+  .felix__msg--bot {
+    align-self: flex-start;
+    background: var(--color-bg-alt);
+    color: var(--color-text);
+    border-bottom-left-radius: 6px;
+  }
+  .felix__msg--user {
+    align-self: flex-end;
+    background: var(--color-terracotta-600);
+    color: var(--color-text-on-dark);
+    border-bottom-right-radius: 6px;
+  }
+  .felix__msg--error {
+    align-self: flex-start;
+    color: var(--color-error);
+    border: 1px solid currentColor;
+    border-bottom-left-radius: 6px;
+  }
+  .felix__msg a {
+    color: var(--color-accent-strong);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .felix__msg--typing {
+    display: flex;
+    gap: 5px;
+    padding-block: 1rem;
+  }
+  .felix__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-text-muted);
+    opacity: 0.35;
+    animation: felix-typing 1.2s infinite;
+  }
+  .felix__dot:nth-child(2) { animation-delay: 0.15s; }
+  .felix__dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes felix-typing {
+    30% { opacity: 1; }
+    60% { opacity: 0.35; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .felix__dot { animation: none; opacity: 0.6; }
+  }
+
+  /* Ready-made questions sit where the visitor's own texts will appear. */
+  .felix__starters {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-top: auto;
+  }
+  .felix__starter {
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--color-accent-strong);
+    border-radius: 20px;
+    background: none;
+    color: var(--color-accent-strong);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: right;
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-out);
+  }
+  .felix__starter:hover { background: var(--color-bg-alt); }
+
+  .felix__form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin: 0 1rem;
+    padding: 0.3rem 0.3rem 0.3rem 1.1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-bg);
+  }
+  .felix__form:focus-within {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+  }
+  .felix__form input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 1rem;
+  }
+  .felix__form input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 0.85;
+  }
+
+  .felix__send {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-terracotta-600);
+    color: var(--color-text-on-dark);
+    cursor: pointer;
+  }
+  .felix__send svg { width: 22px; height: 22px; }
+  .felix__send:disabled { opacity: 0.5; cursor: default; }
+  .felix__send:focus-visible,
+  .felix__starter:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .felix__note {
+    margin: 0;
+    padding: 0.6rem 1.25rem 0.9rem;
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+  .felix__note a { color: var(--color-accent-strong); }
+
+  /* Stacked under the heading: leave room for it, so the message box is
+     still on screen when the page opens. */
+  @media (max-width: 900px) {
+    .felix { height: clamp(26rem, calc(100svh - 17rem), 46rem); }
+  }
+
+  @media (max-width: 640px) {
+    .felix {
+      height: clamp(26rem, calc(100svh - 14.5rem), 46rem);
+      border-radius: 20px;
+    }
+    .felix__log { padding: 1rem; }
+    .felix__form { margin-inline: 0.75rem; }
+  }
+</style>

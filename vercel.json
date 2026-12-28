@@ -1,4 +1,10 @@
 {
+  "functions": {
+    "api/chat.js": {
+      "includeFiles": "chatbot/**",
+      "maxDuration": 20
+    }
+  },
   "redirects": [
     {
       "source": "/sandwich-harbour-tours",
